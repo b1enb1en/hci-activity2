@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Instagram UI Prototype</title>
+
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #fafafa;
+        margin: 0;
+      }
+
+      header {
+        background: white;
+        border-bottom: 1px solid #ddd;
+        padding: 15px;
+        font-size: 24px;
+        font-weight: bold;
+        text-align: center;
+      }
+
+      .container {
+        width: 400px;
+        margin: auto;
+        margin-top: 20px;
+      }
+
+      .post {
+        background: white;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        padding: 10px;
+      }
+
+      .post img {
+        width: 100%;
+        border-radius: 8px;
+      }
+
+      .actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+      }
+
+      button {
+        padding: 8px 12px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+
+      .like {
+        background: #eee;
+      }
+      .save {
+        background: #4caf50;
+        color: white;
+      }
+      .edit {
+        background: #2196f3;
+        color: white;
+      }
+
+      .delete {
+        background: #e53935;
+        color: white;
+        margin-left: auto;
+      }
+
+      .trashBtn {
+        background: #444;
+        color: white;
+        margin-bottom: 10px;
+      }
+
+      .trashArea {
+        background: white;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 10px;
+        margin-top: 20px;
+      }
+
+      .restore {
+        background: #ff9800;
+        color: white;
+      }
+
+      .confirmBox {
+        margin-top: 10px;
+        display: none;
+      }
+
+      input {
+        padding: 6px;
+        width: 100%;
+        margin-top: 5px;
+      }
+
+      .finalDelete {
+        background: #e53935;
+        color: white;
+        margin-top: 8px;
+      }
+
+      .caption {
+        margin-top: 8px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>Facegram</header>
+
+    <div class="container">
+      <button class="trashBtn" onclick="toggleTrash()">
+        📂 Recently Deleted
+      </button>
+
+      <div id="posts"></div>
+
+      <div id="trashArea" class="trashArea" style="display: none">
+        <h3>Recently Deleted</h3>
+        <p>This item will be permanently deleted in 30 days.</p>
+        <div id="trashPosts"></div>
+      </div>
+    </div>
+
+    <script>
+      let posts = [
+        {
+          id: 1,
+          caption: "Beautiful sunset 🌅",
+          img: "https://picsum.photos/400/250?1",
+          likes: 0,
+        },
+        {
+          id: 2,
+          caption: "Coffee time ☕",
+          img: "https://picsum.photos/400/250?2",
+          likes: 0,
+        },
+      ];
+
+      let trash = [];
+
+      function renderPosts() {
+        let container = document.getElementById("posts");
+        container.innerHTML = "";
+
+        posts.forEach((p) => {
+          container.innerHTML += `
+
+<div class="post">
+
+<img src="${p.img}">
+
+<div class="caption"><b>${p.caption}</b></div>
+
+<div class="actions">
+
+<button class="like" onclick="likePost(${p.id})">❤️ ${p.likes}</button>
+
+<button class="save">💾 Save</button>
+
+<button class="edit" onclick="editPost(${p.id})">✏️ Edit</button>
+
+<button class="delete" onclick="softDelete(${p.id})">🗑 Delete</button>
+
+</div>
+
+</div>
+
+`;
+        });
+      }
+
+      function renderTrash() {
+        let area = document.getElementById("trashPosts");
+        area.innerHTML = "";
+
+        trash.forEach((p) => {
+          area.innerHTML += `
+
+<div class="post">
+
+<img src="${p.img}">
+
+<div class="caption">${p.caption}</div>
+
+<button class="restore" onclick="restorePost(${p.id})">🔄 Restore</button>
+
+<div class="confirmBox" id="confirm${p.id}">
+
+<p>Type DELETE to permanently remove:</p>
+
+<input id="input${p.id}" placeholder="Type DELETE">
+
+<button class="finalDelete" onclick="finalDelete(${p.id})">Confirm Delete</button>
+
+</div>
+
+<button onclick="showConfirm(${p.id})">Permanent Delete</button>
+
+</div>
+
+`;
+        });
+      }
+
+      function likePost(id) {
+        let p = posts.find((x) => x.id === id);
+        p.likes++;
+        renderPosts();
+      }
+
+      function editPost(id) {
+        let p = posts.find((x) => x.id === id);
+
+        let newCaption = prompt("Edit caption:", p.caption);
+
+        if (newCaption) {
+          p.caption = newCaption;
+          renderPosts();
+        }
+      }
+
+      function softDelete(id) {
+        let index = posts.findIndex((x) => x.id === id);
+
+        trash.push(posts[index]);
+
+        posts.splice(index, 1);
+
+        renderPosts();
+        renderTrash();
+      }
+
+      function restorePost(id) {
+        let index = trash.findIndex((x) => x.id === id);
+
+        posts.push(trash[index]);
+
+        trash.splice(index, 1);
+
+        renderPosts();
+        renderTrash();
+      }
+
+      function showConfirm(id) {
+        document.getElementById("confirm" + id).style.display = "block";
+      }
+
+      function finalDelete(id) {
+        let input = document.getElementById("input" + id).value;
+
+        if (input === "DELETE") {
+          trash = trash.filter((x) => x.id !== id);
+
+          renderTrash();
+
+          alert("Post permanently deleted.");
+        } else {
+          alert("You must type DELETE.");
+        }
+      }
+
+      function toggleTrash() {
+        let area = document.getElementById("trashArea");
+
+        area.style.display = area.style.display === "none" ? "block" : "none";
+
+        renderTrash();
+      }
+
+      renderPosts();
+    </script>
+  </body>
+</html>
